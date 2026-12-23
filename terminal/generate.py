@@ -6,7 +6,8 @@ Pulls live data (GitHub GraphQL + REST, production health checks, Porto
 weather) and renders a set of animated, terminal-style SVG panels that look
 like one tmux session:
 
-    0:boot  1:neofetch  2:systemctl  3:htop  4:chrono  5:pulse  (+ matrix footer)
+    0:boot  1:neofetch  2:shoplux  3:agent  4:systemctl  5:htop  6:chrono
+    7:pulse  8:life  9:lorenz  (+ matrix footer)
 
 Pure stdlib, no dependencies. Run by .github/workflows/terminal.yml every hour.
 
@@ -37,10 +38,10 @@ USER = os.environ.get("GH_USER", "haykeminyan")
 TZ = ZoneInfo("Europe/Lisbon")
 PORTO = (41.1496, -8.6110)
 SITES = [
-    ("shoplux", "https://shoplux.casa", "async e-commerce platform"),
+    ("shoplux", "https://shoplux.casa", "multi-vendor fashion marketplace + ai agent"),
     ("exhibitions", "https://exhibitions.baregorc.com", "exhibitions aggregator"),
     ("baregorc", "https://baregorc.com", "NGO directory platform"),
-    ("history", "https://history.baregorc.com", "history of Armenia, ancient times to today"),
+    ("history", "https://history.baregorc.com", "armenian casa, history of Armenia"),
 ]
 HISTORY_DAYS = 30
 UA = "Mozilla/5.0 (compatible; hayk-terminal-profile/1.0; +https://github.com/haykeminyan)"
@@ -64,7 +65,7 @@ RED = "#ff5f56"
 MAGENTA = "#c792ea"
 BLUE = "#6c9ef8"
 
-WINDOWS = ["boot", "neofetch", "shoplux", "systemctl", "htop", "chrono", "pulse"]
+WINDOWS = ["boot", "neofetch", "shoplux", "agent", "systemctl", "htop", "chrono", "pulse", "life", "lorenz"]
 
 
 # --------------------------------------------------------------------------- #
@@ -432,16 +433,16 @@ def doc(h: int, body: str, css: str = "", title: str = "") -> str:
 """
 
 
-def tmux_bar(h: int, active: int, now: dt.datetime) -> str:
+def tmux_bar(h: int, active: str, now: dt.datetime) -> str:
     y = h - 22
     wins = []
     for i, n in enumerate(WINDOWS):
-        if i == active:
+        if n == active:
             wins.append((f" [{i}:{n}*] ", "k b"))
         else:
             wins.append((f" {i}:{n} ", "k o"))
     left = [("[hayk] ", "k b")] + wins
-    right = [(f'"porto.pt" {now:%H:%M} {now:%d-%b-%y}', "k")]
+    right = [(f"{now:%H:%M} {now:%d-%b-%y}", "k")]
     return (f'<rect x="0" y="{y}" width="{W}" height="22" fill="{GREEN}" opacity=".92"/>'
             f'{text(10, y + 15.5, left, "sm")}{text(W - 10, y + 15.5, right, "sm", anchor="end")}')
 
@@ -499,17 +500,17 @@ def panel_boot(ctx) -> str:
     h = 430
     rnd = random.Random(int(now.strftime("%Y%m%d%H")))
     lines = [
-        [("HaykBIOS v5.0  (C) 1995-2026  Mech&Math Dept., Lomonosov Moscow State University", "w")],
-        [("CPU  : ", "d"), ("CPython 3.13 async-core  x  5+ years production", "g")],
+        [("HaykBIOS v6.0  (C) 1995-2026  Mech&Math Dept., Lomonosov Moscow State University", "w")],
+        [("CPU  : ", "d"), ("CPython 3.13 async-core  x  6 years production", "g")],
         [("RAM  : ", "d"), (f"{g['repo_count']} repositories  /  {human_kb(g['disk_kb'])}B  ", "g"), ("OK", "l b")],
-        [("BUS  : ", "d"), ("/dev/fastapi /dev/django /dev/postgres /dev/redis /dev/k8s", "g")],
+        [("BUS  : ", "d"), ("/dev/fastapi /dev/django /dev/pgvector /dev/redis /dev/llm /dev/k8s", "g")],
         [("Booting from ", "y"), (f"github.com/{USER}", "c"), (" ...", "y")],
         [],
     ]
     kt = 0.0
     for msg in ("Linux version 6.12-porto (hayk@ararat) (python 3.13) #1 SMP PREEMPT_DYNAMIC",
                 "Command line: BOOT_IMAGE=/vmlinuz root=/dev/github ro quiet coffee=on",
-                f"Memory: {g['commits_year']}K commits available (last 365d)"):
+                f"Memory: {g['commits_year']} commits available (last 365d)"):
         kt += rnd.uniform(0.0003, 0.4)
         lines.append([(f"[{kt:12.6f}] ", "d"), (msg, "")])
     lines.append(ok_tag() + [("Mounted ", ""), (f"/home/hayk/repos", "l"), (f" ({g['repo_count']} repos, {human_kb(g['disk_kb'])}B)", "")])
@@ -547,7 +548,7 @@ def panel_boot(ctx) -> str:
     t2 = t_overlay + 0.1 + 70 * 0.018 + 0.2
     cy = 62 + 7 * p + 46
     ov.append(text(W / 2, cy, [("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "d")], anchor="middle", delay=t2))
-    ov.append(text(W / 2, cy + 30, [(">> ", "d"), ("python backend engineer", "l b"), ("  ::  ", "d"), ("fastapi / django / async / k8s", "g")],
+    ov.append(text(W / 2, cy + 30, [(">> ", "d"), ("python backend & ai engineer", "l b"), ("  ::  ", "d"), ("fastapi / django / llm agents", "g")],
                    "lg glow", anchor="middle", delay=t2 + 0.25))
     ov.append(text(W / 2, cy + 56, [(">> ", "d"), ("ships solo, from ", ""), ("empty repo", "c"), (" to ", ""), ("real users", "c"),
                                     ("  ::  ", "d"), ("porto, portugal", "m")], anchor="middle", delay=t2 + 0.5))
@@ -561,13 +562,14 @@ def panel_boot(ctx) -> str:
     tline, _ = typed(PAD, h - 40, PROMPT, "ssh recruiter@your-company --hire hayk", begin=t2 + 1.3, cps=0.05)
     ov.append(f'<g class="a" style="animation-delay:{t2 + 1.2:.2f}s">{tline}</g>')
 
-    return doc(h, "".join(body) + "".join(ov) + tmux_bar(h, 0, now), title="hayk@porto boot sequence")
+    return doc(h, "".join(body) + "".join(ov) + tmux_bar(h, "boot", now), title="hayk@porto boot sequence")
 
 
 def ararat_rows(w: int = 44, h: int = 11) -> list[str]:
-    """Procedural ASCII of Mount Ararat: Masis (big cone) + Sis (small cone) with glacier tongues."""
+    """Procedural ASCII of Mount Ararat: Sis (small cone, left) + Masis (big cone, right)
+    as seen from Yerevan, with glacier tongues."""
     def H(x):
-        return max(10.6 - abs(x - 15) * 0.78, 6.2 - abs(x - 33) * 0.72, 0.6)
+        return max(10.6 - abs(x - 28) * 0.78, 6.2 - abs(x - 10) * 0.72, 0.6)
 
     rows = []
     for r in range(h):
@@ -580,7 +582,7 @@ def ararat_rows(w: int = 44, h: int = 11) -> list[str]:
             elif lvl > hx - 1:
                 line.append("^" if hl < hx > hr else "/" if hl < hr else "\\" if hl > hr else "_")
             else:
-                big, small = x < 25, x >= 25
+                big, small = x > 18, x <= 18
                 if (big and lvl > 5.4) or (small and lvl > 3.6):
                     line.append("#")
                 elif (big and lvl > 5.4 - (2 if x % 4 == 1 else 1 if x % 3 == 0 else 0)) or (small and lvl > 2.6 and x % 3 == 1):
@@ -588,10 +590,10 @@ def ararat_rows(w: int = 44, h: int = 11) -> list[str]:
                 else:
                     line.append("." if (x * 5 + r * 3) % 7 == 0 else " ")
         rows.append("".join(line))
-    return ["    *          .                 *      .    ",
-            "        .               *                  "] + rows + [
+    return ["    .      *                 .          *    ",
+            "                  *               .         "] + rows + [
             "~" * 44,
-            "      m a s i s               s i s        "]
+            "        s i s                 m a s i s    "]
 
 
 ART_CLS = {"#": "w", ":": "l", "/": "g", "\\": "g", "^": "y", "_": "g", ".": "d", "*": "y", "~": "c"}
@@ -627,18 +629,19 @@ def panel_neofetch(ctx) -> str:
         [("─" * 22, "d")],
         [("OS", "g b"), (': HaykOS 26.11 "Ararat" x86_64', "")],
         [("Host", "g b"), (": Porto, Portugal (EU work authorised)", "")],
-        [("Kernel", "g b"), (": python-3.13-backend-5y", "")],
+        [("Kernel", "g b"), (": python-3.13-backend+ai-6y", "")],
         [("Uptime", "g b"), (f": {years} years, {months} months (on github)", "")],
         [("Packages", "g b"), (f": {g['repo_count']} (git), {human_kb(g['disk_kb'])}B", "")],
         [("Shell", "g b"), (": zsh + ipython + psql", "")],
         [("Stack", "g b"), (": FastAPI · Django · SQLAlchemy2 · Celery", "")],
+        [("AI", "g b"), (": pydantic-ai · RAG · pgvector · ollama", "")],
         [("Infra", "g b"), (": k8s · docker · nginx · gcp · azure", "")],
         [("Commits", "g b"), (f": {g['commits_year']} (365d)  streak {cur}d / best {best}d", "")],
         [("Social", "g b"), (f": {g['followers']} followers · {stars}★ · {forks} forks", "")],
         [("Langs", "g b"), (f": {langs}", "")],
         [("Weather", "g b"), (f": {wx}", "")],
         [("Locale", "g b"), (": en_GB · hy_AM · ru_RU · pt_PT (A2)", "")],
-        [("Status", "g b"), (": ", ""), ("● ", "g pulse"), ("open to backend roles", "l")],
+        [("Status", "g b"), (": ", ""), ("● ", "g pulse"), ("open to backend + ai roles", "l")],
     ]
     art = ararat_rows()
     h = 52 + max(len(info), len(art)) * LH + 58
@@ -659,7 +662,7 @@ def panel_neofetch(ctx) -> str:
     sy = 62 + len(info) * LH - 6
     for i, col in enumerate([BG2, RED, GREEN, AMBER, BLUE, MAGENTA, CYAN, WHITE]):
         body.append(f'<rect x="{ix + i * 26}" y="{sy}" width="24" height="14" fill="{col}" class="a" style="animation-delay:{t0 + 1.2 + i * 0.05:.2f}s"/>')
-    return doc(h, "".join(body) + tmux_bar(h, 1, now), title="neofetch")
+    return doc(h, "".join(body) + tmux_bar(h, "neofetch", now), title="neofetch")
 
 
 def panel_shoplux(ctx) -> str:
@@ -749,7 +752,7 @@ def panel_shoplux(ctx) -> str:
     legend = [("── ", "c"), ("request  ", "d"), ("── ", "m"), ("stripe webhook  ", "d"), ("┄┄ ", "y"), ("async / queue  ", "d"),
               ("● ", "g"), ("packets animate the paths", "d")]
     body.append(text(PAD, 472, legend, "xs", delay=t0 + 1.6))
-    return doc(h, "".join(body) + tmux_bar(h, 2, now), title="shoplux architecture")
+    return doc(h, "".join(body) + tmux_bar(h, "shoplux", now), title="shoplux architecture")
 
 
 def site_days(rows: list[dict], now: dt.datetime) -> list[float | None]:
@@ -817,7 +820,7 @@ def panel_systemctl(ctx) -> str:
     body.append(text(PAD, y + 4, [("-- ", "d"), ("probed from a GitHub Actions runner at ", ""), (f"{now:%Y-%m-%d %H:%M} {now.tzname()}", "l"),
                                   (f" · next probe ~{nxt:%H:%M} · history {len(next(iter(hist.values()), []))} checks", ""), (" --", "d")],
                      "xs", delay=t0 + 1.2))
-    return doc(h, "".join(body) + tmux_bar(h, 3, now), title="systemctl status of production sites")
+    return doc(h, "".join(body) + tmux_bar(h, "systemctl", now), title="systemctl status of production sites")
 
 
 def panel_htop(ctx) -> str:
@@ -951,7 +954,7 @@ def panel_htop(ctx) -> str:
         fx += len(n) * 7.2 + len(k) * 7.0 + 20
     body.append(f'<g class="a" style="animation-delay:{t0 + 1.4:.2f}s">{"".join(fk)}</g>')
     h = int(fy + 14 + 26)
-    return doc(h, "".join(body) + tmux_bar(h, 4, now), title="htop of github activity")
+    return doc(h, "".join(body) + tmux_bar(h, "htop", now), title="htop of github activity")
 
 
 def panel_chrono(ctx) -> str:
@@ -967,7 +970,7 @@ def panel_chrono(ctx) -> str:
     t0 = end + 0.2
     if n < 20:
         body.append(text(PAD, 80, [("chronotype: not enough public commits to profile yet (", "y"), (str(n), "l"), (")", "y")]))
-        return doc(160, "".join(body) + tmux_bar(160, 5, now), title="commit chronotype")
+        return doc(160, "".join(body) + tmux_bar(160, "chrono", now), title="commit chronotype")
 
     cx0, cy0, ch = PAD + 34, 84, 140
     mx = max(hours.values())
@@ -1030,7 +1033,7 @@ def panel_chrono(ctx) -> str:
     for i, segs in enumerate(diag):
         body.append(text(PAD, yy + i * LH, segs, "sm", delay=t0 + 1.1 + i * 0.15))
     h = int(yy + 2 * LH + 40)
-    return doc(h, "".join(body) + tmux_bar(h, 5, now), title="commit chronotype")
+    return doc(h, "".join(body) + tmux_bar(h, "chrono", now), title="commit chronotype")
 
 
 def panel_pulse(ctx) -> str:
@@ -1083,7 +1086,175 @@ def panel_pulse(ctx) -> str:
     stats = [("total ", "d"), (f"{sum(vals)}", "l b"), ("   current streak ", "d"), (f"{cur}d", "g b"), ("   best streak ", "d"), (f"{best}d", "l b"),
              ("   spike ", "d"), (f"{vals[imax]} on {cal[imax][0]}", "y b"), ("   flatline days ", "d"), (f"{sum(1 for v in vals if v == 0)}", "r")]
     body.append(text(PAD, sy, stats, "sm", delay=t0 + 2.5))
-    return doc(h, "".join(body) + tmux_bar(h, 6, now), title="contribution oscilloscope")
+    return doc(h, "".join(body) + tmux_bar(h, "pulse", now), title="contribution oscilloscope")
+
+
+def panel_agent(ctx) -> str:
+    """One request through the ShopLux assistant, drawn as a trace waterfall. Illustrative, not live data."""
+    now = ctx["now"]
+    body = []
+    tl, end = typed(PAD, 30, PROMPT, "shoplux agent --replay --trace", begin=0.2, cps=0.04, cursor=False)
+    body.append(tl)
+    t0 = end + 0.2
+    body.append(text(PAD, 60, [("user  ", "m b"), ("> ", "d"), ("an outfit for a gallery opening, under 400 EUR", "w")], delay=t0))
+
+    # (depth, span, what happens, colour, start, width) - start/width are fractions of the timeline, not measurements
+    spans = [
+        (0, "POST /assistant", "fastapi · jwt cookie", CYAN, 0.00, 1.00),
+        (1, "usage_limits.check", "plan caps on requests + tokens", GREEN, 0.02, 0.06),
+        (1, "memory.load", "chat history from redis", RED, 0.08, 0.08),
+        (1, "agent.run", "pydantic-ai", AMBER, 0.16, 0.70),
+        (2, "rag.retrieve", "embed query -> pgvector top-k", MAGENTA, 0.20, 0.14),
+        (2, "tool: search_brands", "same facade the REST routers use", GREEN, 0.34, 0.12),
+        (2, "tool: assemble_outfit", "stays within the budget", GREEN, 0.46, 0.12),
+        (2, "output -> OutfitResponse", "structured + validated", AMBER, 0.58, 0.26),
+        (1, "billing.charge", "credits per message", BLUE, 0.87, 0.08),
+    ]
+    bx, bw, y0 = PAD + 490, W - 2 * PAD - 490, 92
+    sweep = 5.0
+    for i, (depth, name, note, col, a, frac) in enumerate(spans):
+        y = y0 + i * 24
+        d = t0 + 0.4 + a * sweep
+        tree = "" if depth == 0 else "│  " * (depth - 1) + "├─ "
+        body.append(text(PAD, y, [(tree, "d"), (name, "l b" if depth < 2 else "l")], "sm", delay=d))
+        body.append(text(PAD + 240, y, [(note, "")], "sm", delay=d))
+        body.append(f'<rect x="{bx}" y="{y - 11}" width="{bw}" height="13" rx="2" fill="{BG2}"/>'
+                    f'<rect x="{bx + bw * a:.1f}" y="{y - 11}" width="{bw * frac:.1f}" height="13" rx="2" fill="{col}" fill-opacity=".8">'
+                    f'<animate attributeName="width" values="0;0;{bw * frac:.1f}" keyTimes="0;{d / (d + frac * sweep):.3f};1" dur="{d + frac * sweep:.2f}s" fill="freeze"/></rect>')
+    y = y0 + len(spans) * 24 + 14
+    done = t0 + 0.4 + sweep
+    body.append(text(PAD, y, [("agent ", "g b"), ("> ", "d"), ("OutfitResponse", "y"), ("(items=[...], total <= budget)", "w"),
+                              ("   rendered as product cards", "d")], delay=done))
+    body.append(text(PAD, y + 24, [("2 model calls -> 1", "l b"), (" thanks to structured output, ~50% fewer tokens", "")], "sm", delay=done + 0.3))
+    body.append(text(PAD, y + 44, [("illustrative replay, not a live trace: bar lengths are not measurements", "")], "xs", delay=done + 0.5))
+    h = y + 76
+    return doc(h, "".join(body) + tmux_bar(h, "agent", now), title="how the ShopLux AI assistant handles one request")
+
+
+def life_step(cells: set[tuple[int, int]], cols: int, rows: int) -> set[tuple[int, int]]:
+    """One generation of Conway's Game of Life (B3/S23) on a torus."""
+    near = Counter(((x + dx) % cols, (y + dy) % rows) for x, y in cells
+                   for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)
+    return {c for c, n in near.items() if n == 3 or (n == 2 and c in cells)}
+
+
+def panel_life(ctx) -> str:
+    """The contribution calendar as generation 0 of Conway's Game of Life."""
+    now = ctx["now"]
+    cal = ctx["gh"]["calendar"]
+    cols, rows, cell, gens, tick = 64, 19, 13, 110, 0.16
+    first = dt.date.fromisoformat(cal[0][0])
+    lead = (first.weekday() + 1) % 7  # github weeks start on sunday
+    # busiest third of the days are alive: the full calendar would die of overcrowding at once
+    ranked = sorted((c for _, c in cal), reverse=True)
+    cut = max(1, ranked[len(ranked) // 3])
+    ox, oy = (cols - 53) // 2, (rows - 7) // 2
+    cells = {(ox + (i + lead) // 7, oy + (i + lead) % 7) for i, (_, c) in enumerate(cal) if c >= cut}
+
+    frames = [cells]
+    for _ in range(gens - 1):
+        frames.append(life_step(frames[-1], cols, rows))
+    pops = [len(f) for f in frames]
+
+    body = []
+    tl, end = typed(PAD, 30, PROMPT, "life --rule B3/S23 --seed <(gh contributions)", begin=0.2, cps=0.04, cursor=False)
+    body.append(tl)
+    gx, gy = (W - cols * cell) / 2, 48
+    body.append(f'<rect x="{gx}" y="{gy}" width="{cols * cell}" height="{rows * cell}" fill="{BG2}" stroke="{DIM}"/>')
+    hold = 14  # ticks to show the untouched calendar before evolution starts
+    total = hold + gens
+    out = []
+    for i, f in enumerate(frames):
+        path = "".join(f"M{x} {y}h.85" for x, y in sorted(f))
+        a, b, c = (0 if i == 0 else hold + i) / total, (hold + i + 1) / total, (hold + i + 3) / total
+        if i == gens - 1:
+            vals, keys = "0;1", f"0;{a:.4f}"
+        elif i == 0:
+            vals, keys = "1;.25;0", f"0;{b:.4f};{c:.4f}"
+        else:
+            vals, keys = ("0;1;.25;0", f"0;{a:.4f};{b:.4f};{c:.4f}") if c < 1 else ("0;1;.25", f"0;{a:.4f};{b:.4f}")
+        out.append(f'<path d="{path}" opacity="{1 if i == 0 else 0}"><animate attributeName="opacity" calcMode="discrete" '
+                   f'values="{vals}" keyTimes="{keys}" dur="{total * tick:.2f}s" repeatCount="indefinite"/></path>')
+    body.append(f'<g transform="translate({gx + 1},{gy + cell / 2}) scale({cell})" stroke="{GREEN}" stroke-width=".85" fill="none">{"".join(out)}</g>')
+
+    # population chart with a playhead in sync with the board
+    py, ph, mx = gy + rows * cell + 14, 34, max(pops) or 1
+    cw = cols * cell
+    pts = " ".join(f"{gx + cw * (hold + i) / total:.1f},{py + ph - ph * p / mx:.1f}" for i, p in enumerate(pops))
+    body.append(f'<polyline points="{gx},{py + ph - ph * pops[0] / mx:.1f} {pts}" fill="none" stroke="{CYAN}" stroke-width="1.5"/>'
+                f'<line x1="{gx}" x2="{gx}" y1="{py}" y2="{py + ph}" stroke="{WHITE}">'
+                f'<animateTransform attributeName="transform" type="translate" from="0 0" to="{cw} 0" dur="{total * tick:.2f}s" repeatCount="indefinite"/></line>')
+    sy = py + ph + 22
+    body.append(text(gx, sy, [("gen 0 ", "d"), (f"{pops[0]} busiest days", "l b"), (f"   gen {gens - 1} ", "d"), (f"{pops[-1]} alive", "g b"),
+                              ("   peak ", "d"), (f"{max(pops)}", "y b"), ("   commit differently, evolve differently", "d")], "sm"))
+    h = int(sy + 40)
+    return doc(h, "".join(body) + tmux_bar(h, "life", now), title="Conway's Game of Life seeded with my contribution calendar")
+
+
+def lorenz_path(x0: float, steps: int, step: float = 0.01) -> list[tuple[float, float, float]]:
+    """RK4 integration of the Lorenz system (sigma=10, rho=28, beta=8/3)."""
+    def f(p):
+        x, y, z = p
+        return 10 * (y - x), x * (28 - z) - y, x * y - 8 / 3 * z
+
+    def add(p, k, s):
+        return tuple(a + b * s for a, b in zip(p, k))
+
+    p = (x0, 1.0, 20.0)
+    out = [p]
+    for _ in range(steps):
+        k1 = f(p)
+        k2 = f(add(p, k1, step / 2))
+        k3 = f(add(p, k2, step / 2))
+        k4 = f(add(p, k3, step))
+        p = tuple(a + step / 6 * (b + 2 * c + 2 * d + e) for a, b, c, d, e in zip(p, k1, k2, k3, k4))
+        out.append(p)
+    return out
+
+
+def panel_lorenz(ctx) -> str:
+    """Two Lorenz orbits whose starting points differ by a single commit."""
+    now, commits = ctx["now"], ctx["gh"]["commits_year"]
+    steps, dur = 3000, 24
+    one = lorenz_path(commits / 1000, steps)
+    two = lorenz_path((commits + 1) / 1000, steps)
+    gap = [math.dist(a, b) for a, b in zip(one, two)]
+    split = next((i for i, g in enumerate(gap) if g > 5), None)
+
+    h, top, ph = 400, 50, 290
+    body = []
+    tl, end = typed(PAD, 30, PROMPT, "python -m mechmath.lorenz --x0 commits --perturb +1", begin=0.2, cps=0.035, cursor=False)
+    body.append(tl)
+    t0 = end + 0.2
+    lw = 500
+    body.append(f'<rect x="{PAD}" y="{top}" width="{lw}" height="{ph}" fill="{BG2}" stroke="{DIM}"/>')
+    for pts, col, op in ((one, GREEN, .8), (two, MAGENTA, .7)):
+        d = "M" + " ".join(f"{PAD + lw / 2 + x * 11:.1f},{top + ph - 6 - z * 5.7:.1f}" for x, _, z in pts)
+        body.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-opacity="{op}" stroke-width="1" pathLength="1" stroke-dasharray="1 1">'
+                    f'<animate attributeName="stroke-dashoffset" from="1" to="0" begin="0s" dur="{dur}s" fill="freeze"/></path>'
+                    f'<circle r="3.5" fill="{col}" filter="url(#bigglow)"><animateMotion dur="{dur}s" fill="freeze" path="{d}"/></circle>')
+
+    rx = PAD + lw + 22
+    rw = W - PAD - rx
+    notes = [
+        [("dx/dt = 10 (y - x)", "l")], [("dy/dt = x (28 - z) - y", "l")], [("dz/dt = x y - 8/3 z", "l")], [],
+        [("━ ", "g b"), ("x0 = ", "d"), (f"{commits / 1000:.3f}", "g b"), (f"  {commits} commits", "")],
+        [("━ ", "m b"), ("x0 = ", "d"), (f"{(commits + 1) / 1000:.3f}", "m b"), ("  one more", "")],
+    ]
+    for i, segs in enumerate(notes):
+        if segs:
+            body.append(text(rx, top + 14 + i * 19, segs, "sm", delay=t0 + i * 0.1))
+    # log10 of the distance between the orbits
+    gy, gh = top + 146, ph - 146
+    body.append(f'<rect x="{rx}" y="{gy}" width="{rw}" height="{gh}" fill="{BG2}" stroke="{DIM}"/>')
+    logs = [math.log10(max(g, 1e-6)) for g in gap]
+    lo, hi = min(logs), max(logs)
+    pts = " ".join(f"{rx + rw * i / steps:.1f},{gy + gh - 8 - (gh - 34) * (logs[i] - lo) / (hi - lo):.1f}" for i in range(0, steps + 1, 10))
+    body.append(f'<polyline points="{pts}" fill="none" stroke="{AMBER}" stroke-width="1.3"/>')
+    body.append(text(rx + 8, gy + 15, [("log distance between orbits", "y")], "xs"))
+    verdict = f"orbits part ways at t = {split * 0.01:.1f}" if split else "orbits still together, for now"
+    body.append(text(PAD, top + ph + 22, [(verdict, "l b"), ("  one extra commit changes everything", ""), ("   (MSU Mech&Math says hi)", "d")], "sm", delay=t0 + 0.8))
+    return doc(h, "".join(body) + tmux_bar(h, "lorenz", now), title="Lorenz attractor seeded with my yearly commit count")
 
 
 def panel_matrix(ctx) -> str:
@@ -1155,7 +1326,8 @@ def main() -> int:
            "now": now, "streak": streaks(gh["calendar"])}
     panels = {
         "boot.svg": panel_boot, "neofetch.svg": panel_neofetch, "shoplux.svg": panel_shoplux, "systemctl.svg": panel_systemctl,
-        "htop.svg": panel_htop, "chrono.svg": panel_chrono, "pulse.svg": panel_pulse, "matrix.svg": panel_matrix,
+        "htop.svg": panel_htop, "chrono.svg": panel_chrono, "pulse.svg": panel_pulse,
+        "agent.svg": panel_agent, "life.svg": panel_life, "lorenz.svg": panel_lorenz, "matrix.svg": panel_matrix,
     }
     for fn, f in panels.items():
         (out / fn).write_text(f(ctx), encoding="utf-8")
