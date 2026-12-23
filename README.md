@@ -281,7 +281,7 @@ spoken = { en = "fluent", hy = "native", ru = "native", pt = "A2 (learning)" }
 *   9f3c2a1 (HEAD) 2026-now @ ShopLux / Armenian Casa      [solo, AI product discovery]
 |\
 | * 7be2d04 2025-2026       @ DataHatch                    [contract, Cosmos DB -> Postgres + Mongo]
-* | 51c0a9f 2025            @ Culture Aggregator / Baregorc[solo, empty repo -> production]
+* | 51c0a9f 2025            @ Culture Aggregator, Baregorc [solo, empty repo -> production]
 |/
 * e4d7b21 2024              @ South Gate Armenia           [contract, Django, KYC + Google OAuth]
 * c19a0f3 2023-2024         @ PM Solution                  [full stack, Django + Angular]
