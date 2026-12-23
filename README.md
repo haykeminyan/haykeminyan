@@ -15,6 +15,8 @@
 
 <img src="https://raw.githubusercontent.com/haykeminyan/haykeminyan/terminal/boot.svg" width="100%" alt="hayk@porto boot sequence"/>
 
+[![site](https://img.shields.io/badge/$_open-aykeminyan.com-05050a?style=flat-square&logo=firefoxbrowser&logoColor=3ddc84&labelColor=05050a&color=0a120e)](https://aykeminyan.com)
+[![meetup](https://img.shields.io/badge/$_crontab_--add-book%20a%20call-05050a?style=flat-square&logo=calendly&logoColor=3ddc84&labelColor=05050a&color=0a120e)](https://aykeminyan.com/meetup?lang=en)
 [![mail](https://img.shields.io/badge/$_mail-ibhayk%40gmail.com-05050a?style=flat-square&logo=gmail&logoColor=3ddc84&labelColor=05050a&color=0a120e)](mailto:ibhayk@gmail.com)
 [![linkedin](https://img.shields.io/badge/$_open-linkedin.com%2Fin%2Fhaykeminyan-05050a?style=flat-square&logo=linkedin&logoColor=3ddc84&labelColor=05050a&color=0a120e)](https://linkedin.com/in/haykeminyan)
 [![shoplux](https://img.shields.io/badge/$_curl-shoplux.casa-05050a?style=flat-square&logo=fastapi&logoColor=3ddc84&labelColor=05050a&color=0a120e)](https://shoplux.casa)
@@ -26,7 +28,8 @@
 
 ```diff
 @@ ~/mission.txt @@
-+ own products end-to-end: architecture, database design, payments, AI, deployment, monitoring
++ build backends and AI agents for web products
++ own them end-to-end: architecture, database design, payments, AI, deployment, monitoring
 + ship solo, from empty repo to live production traffic
 + at home in team stacks too: FastAPI/Django systems, ML-serving microservices
 +   routing live requests inside a Kubernetes production stack
@@ -34,9 +37,11 @@
 - "works on my machine"
 
 @@ ~/currently @@
-+ building shoplux.casa  (luxury fashion marketplace · stripe · ai stylist, live)
++ extending shoplux.casa with AI-assisted product discovery  (RAG · pgvector · pydantic-ai, live)
++ building Western Armenian learning materials for Armenian Casa
 + learning portuguese    [██████░░░░░░░░░░░░░░] A2
 ! open to: remote / hybrid backend roles, EU-based teams, contract or full-time
+! direct: authorised to work anywhere in the EU, no agency in between
 ```
 
 ## `$ cat /srv/shoplux/README.md`
@@ -45,6 +50,8 @@
 > I built it alone, from zero, and it runs in production.
 
 <img src="https://raw.githubusercontent.com/haykeminyan/haykeminyan/terminal/shoplux.svg" width="100%" alt="shoplux architecture diagram"/>
+
+<img src="https://raw.githubusercontent.com/haykeminyan/haykeminyan/terminal/agent.svg" width="100%" alt="how the ShopLux AI assistant handles one request: limits, memory, RAG, tools, structured output, billing"/>
 
 #### `$ shoplux --hard-problems`
 
@@ -124,6 +131,7 @@ result = await agent.run(
 await billing.charge(user, credits=user.plan.credits_per_message)
 ```
 
+- **RAG**: embeddings in **pgvector** retrieve the context the agent answers from
 - **tools**: search brands, categories, news and the journal; summarise articles; assemble outfits **within a budget**
 - **UI**: responses are rendered as product cards, not walls of text
 - **observability**: every agent run is traced in **Logfire** (prompts, tool calls, tokens, latency)
@@ -150,7 +158,7 @@ router ──▶ facade ──▶ service + permissions ──▶ repository (ge
 
 </details>
 
-<sub>`FastAPI` `SQLAlchemy 2` `asyncpg` `Pydantic` `PostgreSQL` `Redis` `Celery` `RabbitMQ` `Stripe` `pydantic-ai` `Logfire` `Ollama` `Gemini` `Docker` `Nginx` `Cloudflare` `Prometheus` `Grafana` `Loki` `Pytest` `uv`</sub>
+<sub>`FastAPI` `SQLAlchemy 2` `asyncpg` `Pydantic` `PostgreSQL` `pgvector` `Redis` `Celery` `RabbitMQ` `Stripe` `pydantic-ai` `Logfire` `Ollama` `Gemini` `Docker` `Nginx` `Cloudflare` `Prometheus` `Grafana` `Loki` `Pytest` `uv`</sub>
 
 ## `$ ls -l /srv/prod`
 
@@ -161,9 +169,9 @@ router ──▶ facade ──▶ service + permissions ──▶ repository (ge
 **[`/srv/exhibitions`](https://exhibitions.baregorc.com)**<br/>
 <sub>`drwxr-x--- hayk prod` · [`src`](https://github.com/haykeminyan/culture_aggregator)</sub>
 
-Exhibitions aggregator. Scraping + NLP ingestion pipelines collect and normalise exhibition listings, served through a REST API and 8 hand-built pages with zero JS framework.
+Culture Aggregator. Scraping + NLP pipelines collect and normalise exhibition listings, monitored with Flower and Sentry. Served through REST and GraphQL APIs, an editor admin panel and 8 hand-built pages with zero JS framework.
 
-`FastAPI` `PostgreSQL` `aiohttp` `BeautifulSoup4`
+`FastAPI` `Strawberry GraphQL` `PostgreSQL` `Redis` `Celery` `Sentry`
 
 </td>
 <td width="33%" valign="top">
@@ -171,9 +179,9 @@ Exhibitions aggregator. Scraping + NLP ingestion pipelines collect and normalise
 **[`/srv/baregorc`](https://baregorc.com)**<br/>
 <sub>`drwxr-x--- hayk prod`</sub>
 
-NGO directory platform. Shares a backend with Exhibitions, plus a custom editorial admin so non-technical staff can publish on their own.
+Verified directory of Armenian charities: interactive map, community news, events, jobs and multilingual sitemaps, plus a custom editorial admin so non-technical staff can publish on their own.
 
-`Django 6` `PostgreSQL` `Docker` `Nginx`
+`Django 6` `PostgreSQL` `Redis` `Celery` `Docker` `Nginx`
 
 </td>
 <td width="33%" valign="top">
@@ -181,9 +189,9 @@ NGO directory platform. Shares a backend with Exhibitions, plus a custom editori
 **[`/srv/history`](https://history.baregorc.com)**<br/>
 <sub>`drwxr-x--- hayk prod`</sub>
 
-A historical project about Armenia, covering Armenian history from ancient times to the present day.
+Armenian Casa. Armenian history from ancient times to today: historical maps, biographies, multilingual stories and themes that follow the time of day. Western Armenian lessons in the works.
 
-`Angular` `Claude Code` `Nginx`
+`Angular` `TypeScript` `Docker` `Nginx` `Claude Code`
 
 </td>
 </tr>
@@ -205,6 +213,18 @@ A historical project about Armenia, covering Armenian history from ancient times
 
 <img src="https://raw.githubusercontent.com/haykeminyan/haykeminyan/terminal/pulse.svg" width="100%" alt="contribution oscilloscope"/>
 
+### `$ life --seed <(gh contributions)`
+
+<img src="https://raw.githubusercontent.com/haykeminyan/haykeminyan/terminal/life.svg" width="100%" alt="Conway's Game of Life seeded with my contribution calendar"/>
+
+<sub>generation 0 is my real contribution calendar (the busiest third of the days are alive), then Conway takes over. New commits, new universe.</sub>
+
+### `$ python -m mechmath.lorenz`
+
+<img src="https://raw.githubusercontent.com/haykeminyan/haykeminyan/terminal/lorenz.svg" width="100%" alt="two Lorenz orbits that start one commit apart and diverge"/>
+
+<sub>two orbits whose starting points differ by a single commit. Integrated with hand-written RK4, because a maths degree has to pay off somewhere.</sub>
+
 ### `$ chronotype --whoami`
 
 <img src="https://raw.githubusercontent.com/haykeminyan/haykeminyan/terminal/chrono.svg" width="100%" alt="commit chronotype"/>
@@ -214,19 +234,22 @@ A historical project about Armenia, covering Armenian history from ancient times
 ```toml
 [languages]
 primary   = ["python"]
-secondary = ["typescript", "javascript"]
+secondary = ["sql", "typescript", "javascript"]
 
 [backend]
 frameworks = ["fastapi", "django", "flask"]
-async      = ["sqlalchemy2 (async)", "asyncpg", "aiohttp", "pydantic"]
-apis       = ["rest", "graphql", "openapi"]
-auth       = ["fastapi-users", "jwt", "google sso"]
+async      = ["sqlalchemy2 (async)", "asyncpg", "aiohttp", "pydantic", "alembic"]
+apis       = ["rest", "graphql (strawberry)", "openapi"]
+auth       = ["fastapi-users", "jwt", "oauth2", "google sso", "kyc flows"]
 
 [data]
-databases = ["postgresql", "redis", "mongodb", "mysql"]
+databases = ["postgresql", "pgvector", "redis", "mongodb", "mysql", "azure cosmos db"]
+scraping  = ["beautifulsoup", "pandas"]
 
 [ai]
-agents = ["pydantic-ai", "pydantic-evals"]
+agents = ["pydantic-ai", "tool calling", "structured output", "output validators"]
+rag    = ["embeddings", "pgvector"]
+evals  = ["pydantic-evals"]
 models = { local = "ollama", prod = "gemini" }
 tracing = ["logfire"]
 
@@ -235,10 +258,10 @@ providers = ["stripe"]  # checkout, refunds, signed webhooks, exactly-once
 
 [queues]
 brokers = ["rabbitmq", "redis"]
-workers = ["celery"]
+workers = ["celery", "flower"]
 
 [infra]
-cloud         = ["kubernetes", "gcp", "azure", "digitalocean"]
+cloud         = ["kubernetes", "gcp", "azure", "aws s3", "digitalocean", "vercel"]
 ops           = ["docker", "docker compose", "nginx", "cloudflare", "github-actions"]
 observability = ["prometheus", "grafana", "loki", "sentry"]
 
@@ -255,18 +278,18 @@ spoken = { en = "fluent", hy = "native", ru = "native", pt = "A2 (learning)" }
 ### `$ git log --graph --oneline career`
 
 ```text
-*   9f3c2a1 (HEAD -> main) 2026-now    founder-engineer   @ ShopLux                    [solo, production]
+*   9f3c2a1 (HEAD) 2026-now @ ShopLux / Armenian Casa      [solo, AI product discovery]
 |\
-| * 7be2d04 2025-2026                  backend engineer   @ DataHatch                  [contract]
-* | 51c0a9f 2025                       founder-engineer   @ Exhibitions / BareGorc     [solo, production]
+| * 7be2d04 2025-2026       @ DataHatch                    [contract, Cosmos DB -> Postgres + Mongo]
+* | 51c0a9f 2025            @ Culture Aggregator, Baregorc [solo, empty repo -> production]
 |/
-* e4d7b21 2024                         backend engineer   @ South Gate Armenia         [contract]
-* c19a0f3 2023-2024                    full stack engineer @ PM Solution
-* 88d1e6b 2021-2023                    full stack engineer @ PriceHubble            [FastAPI -> K8s ML-serving]
-* 3a7e9d0 2020-2021                    backend engineer   @ Realtify
-* 1f00d42 2019-2020                    backend engineer   @ DataNerds                  [trainee]
-* 0000001 (tag: v1.0-msu) 2014-2020    Lomonosov Moscow State University, Mech&Math
-                                       Dept. of Mathematical and Computer Methods of Analysis
+* e4d7b21 2024              @ South Gate Armenia           [contract, Django, KYC + Google OAuth]
+* c19a0f3 2023-2024         @ PM Solution                  [full stack, Django + Angular]
+* 88d1e6b 2021-2023         @ PriceHubble (CH)             [full stack, Flask -> FastAPI, K8s ML]
+* 3a7e9d0 2020-2021         @ Realtify (CZ)                [backend, acquired by PriceHubble]
+* 1f00d42 2019-2020         @ DataNerds                    [trainee, scraping + analysis]
+* 0000001 (tag: v1.0-msu)    Lomonosov Moscow State University, Mech&Math, 2014-2020
+                             Dept. of Mathematical and Computer Methods of Analysis
 ```
 
 ### `$ ./snake --eat contributions`
