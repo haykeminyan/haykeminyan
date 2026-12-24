@@ -654,7 +654,7 @@ def panel_neofetch(ctx) -> str:
         body.append(text(PAD, 62 + i * LH, art_segs(line), "glow" if 1 < i < 13 else "", delay=t0 + i * 0.05,
                          extra=f' textLength="{art_w:.0f}" lengthAdjust="spacingAndGlyphs"'))
     # greeting in the four languages (no alignment needed)
-    body.append(text(PAD + art_w / 2, 62 + len(art) * LH, [("Բարև", "m"), (" · ", "d"), ("Привет", "m"), (" · ", "d"), ("Olá", "m"), (" · ", "d"), ("Hello", "m")],
+    body.append(text(PAD + art_w / 2, 62 + len(art) * LH, [("Բարև", "m"), (" · ", "d"), ("Hello", "m"), (" · ", "d"), ("Olá", "m"), (" · ", "d"), ("Привет", "m")],
                      anchor="middle", delay=t0 + 0.8))
     ix = PAD + art_w + 30
     for i, segs in enumerate(info):
